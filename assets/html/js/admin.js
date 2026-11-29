@@ -244,6 +244,9 @@
 		state.selectedEl = null;
 		updateToolbarSelectionLabel();
 		updatePasteButton();
+		if (typeof initPassukFlags === "function") {
+			try { initPassukFlags(); } catch (e) { log("initPassukFlags after restore:", e); }
+		}
 	}
 
 	function undo() {
@@ -694,6 +697,23 @@
 		for (i = 0; i < list.length; i++) {
 			if (list[i].classList.contains("newPassuk")) list[i].removeAttribute("spellcheck");
 		}
+
+		// 3b. Passuk bookmark UI (myScript.js) must never be committed.
+		list = doc.querySelectorAll(".passukIvrit span");
+		for (i = 0; i < list.length; i++) {
+			var num = list[i];
+			num.removeAttribute("data-flag-bound");
+			num.removeAttribute("role");
+			num.classList.remove("passukNum", "passukMarked");
+			if (num.classList.length === 0) num.removeAttribute("class");
+			var pf = num.querySelector(".passukFlag");
+			if (pf && pf.parentNode) pf.parentNode.removeChild(pf);
+		}
+		list = doc.querySelectorAll("#passukBookmarkNotice, #myFlagsBox");
+		for (i = 0; i < list.length; i++) {
+			if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+		}
+
 		var body = doc.querySelector("body");
 		if (body) {
 			var bc = ["admin-active", "admin-select-mode", "admin-paste-mode", "admin-show-all"];
