@@ -235,8 +235,12 @@ function verseNumberEl(passuk) {
 	if (!ivrit) return null;
 	var spans = ivrit.querySelectorAll('span');
 	for (var i = 0; i < spans.length; i++) {
-		var style = (spans[i].getAttribute('style') || '').toLowerCase();
+		var style = (spans[i].getAttribute('style') || '').toLowerCase().replace(/\s/g, '');
 		if (style.indexOf('47,109,187') >= 0 || style.indexOf('2f6dbb') >= 0) {
+			return spans[i];
+		}
+		var t = (spans[i].textContent || '').trim();
+		if (/^\{[^}]+\}$/.test(t) || /^פרק\s/i.test(t)) {
 			return spans[i];
 		}
 	}
@@ -281,10 +285,21 @@ function initPassukFlags() {
 	}
 }
 
+function clearPassukFlagElState(numEl) {
+	numEl.removeAttribute('data-flag-bound');
+	numEl.removeAttribute('role');
+	numEl.classList.remove('passukNum', 'passukMarked');
+	var stale = numEl.querySelector('.passukFlag');
+	if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+}
+
 function bindPassukFlag(passuk, idx, key, isMarked) {
 	var numEl = verseNumberEl(passuk);
-	if (!numEl || numEl.getAttribute('data-flag-bound')) return;
-	numEl.setAttribute('data-flag-bound', '1');
+	if (!numEl) return;
+	if (numEl.__passukFlagBound) return;
+	// Admin push can persist data-flag-bound into saved HTML; that must not block binding.
+	clearPassukFlagElState(numEl);
+	numEl.__passukFlagBound = true;
 	numEl.classList.add('passukNum');
 	numEl.setAttribute('role', 'button');
 	if (isMarked) setPassukFlag(numEl, true);
