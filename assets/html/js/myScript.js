@@ -263,6 +263,18 @@ function setPassukFlag(numEl, on) {
 	else numEl.classList.remove('passukMarked');
 }
 
+function passukScrollTarget(passuk) {
+	if (!passuk) return null;
+	var ivrit = passuk.querySelector('.passukIvrit');
+	return ivrit || passuk;
+}
+
+function scrollMarkedPassukIntoView(passuk) {
+	var target = passukScrollTarget(passuk);
+	if (!target) return;
+	target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function initPassukFlags() {
 	var pesukim = document.querySelectorAll('.newPassuk');
 	if (!pesukim.length) return;
@@ -285,7 +297,7 @@ function initPassukFlags() {
 
 	if (markedEl) {
 		setTimeout(function () {
-			markedEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			scrollMarkedPassukIntoView(markedEl);
 		}, 80);
 	}
 }
