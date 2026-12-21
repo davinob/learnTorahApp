@@ -1340,6 +1340,12 @@ a {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+/* Prevent WebView double-tap / stray pinch from resizing the page; app zoom uses +/- buttons or a deliberate two-finger pinch in JS. */
+.theBody,
+.theBodyMain {
+    touch-action: pan-x pan-y;
+}
+
 .prakim {
     margin-top: 20px;
     margin-bottom: 20px;
